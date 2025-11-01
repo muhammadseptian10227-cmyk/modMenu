@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Free Fire Mod Menu Floating Simulasi dengan Login</title>
+<style>
+  /* Reset & basic */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #1a1a1a;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+  }
+
+  /* LOGIN FORM CONTAINER */
+  #loginContainer {
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    width: 320px;
+    border-radius: 12px;
+    padding: 30px 25px 25px 25px;
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.7);
+  }
+
+  #loginContainer h2 {
+    margin: 0 0 20px;
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: 1px;
+    user-select: none;
+  }
+
+  /* Form group */
+  .form-group {
+    margin-bottom: 18px;
+    position: relative;
+  }
+
+  /* Input Icons */
+  .input-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    fill: #dbeafe;
+    width: 20px;
+    height: 20px;
+    opacity: 0.85;
+  }
+
+  /* Inputs style */
+  input[type="text"],
+  input[type="password"] {
+    width: 100%;
+    padding: 10px 12px 10px 40px;
+    border-radius: 8px;
+    border: none;
+    font-size: 15px;
+    font-weight: 600;
+    outline-offset: 2px;
+    outline-color: #93c5fd;
+    background: #1e40af;
+    color: white;
+    user-select: text;
+    transition: background-color 0.3s ease;
+  }
+
+  input[type="text"]::placeholder,
+  input[type="password"]::placeholder {
+    color: #bfdbfe;
+  }
+
+  input[type="text"]:focus,
+  input[type="password"]:focus {
+    background: #2563eb;
+  }
+
+  /* Login Button */
+  #loginBtn {
+    width: 100%;
+    padding: 12px 0;
+    border-radius: 10px;
+    border: none;
+    font-weight: 700;
+    font-size: 16px;
+    background: white;
+    color: #2563eb;
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    user-select: none;
+  }
+
+  #loginBtn:hover {
+    background: #3b82f6;
+    color: white;
+  }
+
+  /* Error message */
+  #loginError {
+    margin-top: 12px;
+    color: #f87171;
+    font-weight: 700;
+    text-align: center;
+    min-height: 20px;
+  }
+
+  /* Floating Mod Menu Container (default hidden) */
+  #modMenu {
+    position: fixed;
+    top: 50px;
+    left: 10px;
+    width: 280px;
+    background: linear-gradient(135deg, #1e40af, #3b82f6);
+    color: white;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.6);
+    user-select: none;
+    z-index: 9999;
+    font-size: 14px;
+    display: none;
+  }
+
+  /* Header Bar for drag */
+  #modHeader {
+    cursor: move;
+    padding: 10px 15px;
+    background: rgba(30, 64, 175, 0.9);
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    font-weight: 700;
+    font-size: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  #modHeader span {
+    user-select: none;
+  }
+
+  #toggleButton {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.3s;
+  }
+
+  #toggleButton:hover {
+    color: #a5b4fc;
+  }
+
+  /* Contents */
+  #modContent {
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 10px 15px 15px 15px;
+  }
+
+  /* Custom Scrollbar */
+  #modContent::-webkit-scrollbar {
+    width: 8px;
+  }
+  #modContent::-webkit-scrollbar-thumb {
+    background: #2563eb;
+    border-radius: 4px;
+  }
+  #modContent::-webkit-scrollbar-track {
+    background: #1e40af;
+  }
+
+  /* Each Mod option */
+  .mod-option {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .mod-option label {
+    margin-left: 8px;
+    flex-grow: 1;
+    user-select: none;
+  }
+
+  /* Checkbox styling */
+  input[type="checkbox"] {
+    transform: scale(1.2);
+    cursor: pointer;
+  }
+
+  /* Indicator text on toggling a mod */
+  .status {
+    font-size: 12px;
+    color: #d1d5db;
+    margin-top: 2px;
+    user-select: none;
+  }
+
+  /* Button to shift mod menu out of screen */
+  #outScreenToggle {
+    margin-top: 10px;
+    background: #2563eb;
+    border: none;
+    width: 100%;
+    padding: 8px;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+    transition: background-color 0.3s;
+  }
+
+  #outScreenToggle:hover {
+    background: #3b82f6;
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN FORM -->
+<div id="loginContainer" role="form" aria-label="Form Login Mod Menu">
+  <h2>Login Mod Menu</h2>
+  <div class="form-group">
+    <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0 -8 1.34 -8 4v2h16v-2c0-2.66 -5.33-4 -8-4z"/>
+    </svg>
+    <input type="text" id="username" placeholder="Username" autocomplete="username" aria-required="true" aria-label="Username" />
+  </div>
+  <div class="form-group">
+    <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 17a2 2 0 0 0 2-2v-2a2 2 0 0 0-4 0v2a2 2 0 0 0 2 2zm6-7h-1V7a5 5 0 0 0 -10 0v3H6a2 2 0 0 0 -2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0 -2-2z"/>
+    </svg>
+    <input type="password" id="password" placeholder="Password" autocomplete="current-password" aria-required="true" aria-label="Password" />
+  </div>
+  <button id="loginBtn" aria-label="Tombol Login">Login</button>
+  <div id="loginError" role="alert" aria-live="assertive"></div>
+</div>
+
+<!-- MOD MENU -->
+<div id="modMenu" role="dialog" aria-label="Free Fire Mod Menu Floating">
+  <div id="modHeader" aria-grabbed="false">
+    <span>Free Fire Mod Menu</span>
+    <button id="toggleButton" aria-label="Tutup Mod Menu">&times;</button>
+  </div>
+  <div id="modContent" tabindex="0">
+    <div class="mod-option">
+      <input type="checkbox" id="wallhack" />
+      <label for="wallhack">Wallhack</label>
+    </div>
+    <div class="mod-option">
+      <input type="checkbox" id="espcolor" />
+      <label for="espcolor">ESP Color</label>
+    </div>
+    <div class="mod-option">
+      <input type="checkbox" id="hackdiamond" />
+      <label for="hackdiamond">Hack Diamond</label>
+    </div>
+    <div class="mod-option">
+      <input type="checkbox" id="unlimitedcoin" />
+      <label for="unlimitedcoin">Unlimited Coin</label>
+    </div>
+    <div class="mod-option">
+      <input type="checkbox" id="headshot100" />
+      <label for="headshot100">Headshot 100%</label>
+    </div>
+    <div class="mod-option">
+      <input type="checkbox" id="espteam" />
+      <label for="espteam">ESP Team</label>
+    </div>
+    <div class="mod-option">
+      <input type="checkbox" id="headshotbody100" />
+      <label for="headshotbody100">Headshot Body 100%</label>
+    </div>
+    <button id="outScreenToggle" aria-pressed="false">Geser Menu Keluar Layar</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const loginContainer = document.getElementById('loginContainer');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginError = document.getElementById('loginError');
+
+    const modMenu = document.getElementById('modMenu');
+    const modHeader = document.getElementById('modHeader');
+    const toggleButton = document.getElementById('toggleButton');
+    const outScreenToggle = document.getElementById('outScreenToggle');
+
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let menuStartLeft = 0;
+    let menuStartTop = 0;
+    let menuOutScreen = false;
+
+    // Login validation function
+    function validateLogin() {
+      const user = usernameInput.value.trim();
+      const pass = passwordInput.value;
+      if (user === 'modmenu' && pass === 'menuff') {
+        loginError.textContent = '';
+        // Hide login form and show mod menu
+        loginContainer.style.display = 'none';
+        modMenu.style.display = 'block';
+      } else {
+        loginError.textContent = 'Username atau password salah!';
+      }
+    }
+
+    loginBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      validateLogin();
+    });
+
+    // Optional: allow Enter key to trigger login
+    [usernameInput, passwordInput].forEach(input => {
+      input.addEventListener('keydown', e => {
+        if(e.key === 'Enter'){
+          e.preventDefault();
+          validateLogin();
+        }
+      });
+    });
+
+    // Drag Handlers for mod menu
+    function dragStart(e) {
+      isDragging = true;
+      modHeader.setAttribute('aria-grabbed', 'true');
+      if (e.type === "touchstart") {
+        dragStartX = e.touches[0].clientX;
+        dragStartY = e.touches[0].clientY;
+      } else {
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+      }
+      const rect = modMenu.getBoundingClientRect();
+      menuStartLeft = rect.left;
+      menuStartTop = rect.top;
+      e.preventDefault();
+    }
+
+    function dragMove(e) {
+      if (!isDragging) return;
+      let clientX, clientY;
+      if (e.type === "touchmove") {
+        clientX = e.touches[0].clientX;
+        clientY = e.touches[0].clientY;
+      } else {
+        clientX = e.clientX;
+        clientY = e.clientY;
+      }
+      let newLeft = menuStartLeft + (clientX - dragStartX);
+      let newTop = menuStartTop + (clientY - dragStartY);
+
+      // No restriction to position to allow floating offscreen
+      modMenu.style.left = newLeft + 'px';
+      modMenu.style.top = newTop + 'px';
+
+      menuOutScreen = false;
+      outScreenToggle.setAttribute('aria-pressed', 'false');
+      outScreenToggle.textContent = "Geser Menu Keluar Layar";
+      e.preventDefault();
+    }
+
+    function dragEnd(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      modHeader.setAttribute('aria-grabbed', 'false');
+      e.preventDefault();
+    }
+
+    modHeader.addEventListener('mousedown', dragStart);
+    window.addEventListener('mousemove', dragMove);
+    window.addEventListener('mouseup', dragEnd);
+    modHeader.addEventListener('touchstart', dragStart, {passive:false});
+    window.addEventListener('touchmove', dragMove, {passive:false});
+    window.addEventListener('touchend', dragEnd);
+
+    // Toggle close menu (hide)
+    toggleButton.addEventListener('click', () => {
+      if (modMenu.style.display !== 'none') {
+        modMenu.style.display = 'none';
+      } else {
+        modMenu.style.display = 'block';
+      }
+    });
+
+    // Toggle keluar layar button
+    outScreenToggle.addEventListener('click', () => {
+      if (!menuOutScreen) {
+        modMenu.style.left = -280 + 'px';
+        menuOutScreen = true;
+        outScreenToggle.textContent = "Kembalikan Menu ke Layar";
+        outScreenToggle.setAttribute('aria-pressed', 'true');
+      } else {
+        modMenu.style.left = '10px';
+        menuOutScreen = false;
+        outScreenToggle.textContent = "Geser Menu Keluar Layar";
+        outScreenToggle.setAttribute('aria-pressed', 'false');
+      }
+    });
+
+    // Checkbox event simulation (hanya untuk hiburan)
+    const mods = [
+      'wallhack',
+      'espcolor',
+      'hackdiamond',
+      'unlimitedcoin',
+      'headshot100',
+      'espteam',
+      'headshotbody100'
+    ];
+
+    mods.forEach(id => {
+      const cb = document.getElementById(id);
+      const statusLabel = document.createElement('div');
+      statusLabel.classList.add('status');
+      statusLabel.textContent = 'Status: OFF';
+      cb.parentNode.appendChild(statusLabel);
+
+      cb.addEventListener('change', () => {
+        statusLabel.textContent = `Status: ${cb.checked ? 'ON' : 'OFF'}`;
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
